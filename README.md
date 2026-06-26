@@ -27,7 +27,6 @@ Download the [release](https://github.com/Beinsezii/NieR-Cursors/releases) archi
  - \+ Cursors for every type of mouse event I come across
  - \+ Many sizes ensure crisp HiDPI
  - \- Windows is missing animations
- - \- No handwriting/pen cursor
 
 ## F.A.Q.
 Question|Answer

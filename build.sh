@@ -71,6 +71,47 @@ genblend(){
     cd ../../../
 }
 
+
+# argv1: scene name
+# argv2: source PNG path
+# argv3: hotspot % X (0.0-1.0)
+# argv4: hotspot % Y (0.0-1.0)
+# args+: links
+genstatic(){
+    local folder=./working/$1/
+    local rawfolder=${folder}frames/
+    local sizesfolder=${folder}sizes/
+    local xcursorin=${folder}${1}.in
+    mkifnot $folder $rawfolder $sizesfolder
+    rm ${rawfolder}*.png
+    rm ${sizesfolder}*.png
+
+    cp $2 ${rawfolder}0001.png
+
+    echo -n > $xcursorin
+
+    for s in ${SIZES[*]}
+    do
+        local hotx=$(round $(math "$s*$3"))
+        local hoty=$(round $(math "$s*$4"))
+        local fileout=${sizesfolder}$(printf "%03d" $s)px_0001.png
+        magick convert ${rawfolder}0001.png -resize ${s}x${s} -quality 15 $fileout &
+        local delay=$(round $(math "1000/1"))
+        echo $s $hotx $hoty $fileout $delay >> $xcursorin
+    done
+
+    wait
+
+    xcursorgen $xcursorin ./icons/nier_cursors/nier/$1
+
+    cd ./icons/nier_cursors/cursors/
+    for link in ${@:5}
+    do
+        ln -sf ../nier/$1 ./$link
+    done
+    cd ../../../
+}
+
 # argv1: framerate
 # argv+: scenes
 genpreviews(){
@@ -176,6 +217,7 @@ genblend Crosshair 0.5 0.5 1 cross crosshair cross_reverse diamond_cross \
 genblend Targeter 0.5 0.5675 1 dotbox dot_box_mask icon target &
 
 genblend Cursor_Help $cc $cc 1 question_arrow help left_ptr_help 5c6cd98b3f3ebcb1f9c7f1c204630408 d9ce0ab605698f320427677b458ad60b &
+genstatic Handwriting ./src/handwriting.png 0.61 0.69 pencil &
 
 wait
 
@@ -208,6 +250,7 @@ genwindows Arrows_Dot_LR 0.5 0.5 1 horizontal-resize &
 genwindows Hand_Point 0.375 0.1 1 link-select &
 genwindows Crosshair 0.5 0.5 1 precision-select &
 genwindows Cursor_Help $cc $cc 1 help-select &
+genwindows Handwriting 0.61 0.69 1 handwriting &
 
 echo '; Incomplete. Based on Capitaine Cursors install.inf
 
